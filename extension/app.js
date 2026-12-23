@@ -724,6 +724,11 @@ async function init() {
   updateThemeControls(theme.mode, theme.effective);
   bindSystemThemeWatcher((applied) => updateThemeControls(applied.mode, applied.effective));
   bindEvents();
+  if (IS_EMBEDDED && window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ source: "ytln-panel", type: "PANEL_READY" }, "https://www.youtube.com");
+    } catch (_err) {}
+  }
   await refreshHealthAndSettings();
   await refreshLibrary();
   await detectActiveTabVideo();

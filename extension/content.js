@@ -28,7 +28,7 @@
   let containerEl = null;
   let pillEl = null;
   let iframeEl = null;
-  let iframeLoaded = false;
+  let iframeReady = false;
   let dockBtnEl = null;
   let modeBadgeEl = null;
   let theaterObserver = null;
@@ -105,7 +105,7 @@
   }
 
   function postToIframe(payload) {
-    if (!iframeEl || !iframeLoaded || !iframeEl.contentWindow) return;
+    if (!iframeEl || !iframeReady || !iframeEl.contentWindow) return;
     try {
       iframeEl.contentWindow.postMessage({ source: "ytln-host", ...payload }, EXT_ORIGIN);
     } catch (_err) {
@@ -564,15 +564,11 @@
   function ensureIframeMounted() {
     if (iframeEl) return;
     const wrap = containerEl.querySelector(".iframe-wrap");
-    iframeLoaded = false;
+    iframeReady = false;
     iframeEl = document.createElement("iframe");
     iframeEl.src = IFRAME_SRC;
     iframeEl.allow = "clipboard-write";
     iframeEl.setAttribute("title", "YouTube Lecture Notes Companion");
-    iframeEl.addEventListener("load", () => {
-      iframeLoaded = true;
-      postToIframe({ type: "VIDEO_CHANGED", video: readVideoInfo() });
-    });
     wrap.insertBefore(iframeEl, wrap.firstChild);
   }
 
@@ -868,11 +864,15 @@
     return false;
   });
 
-  // Sync theme changes coming straight from the embedded iframe.
+  // Sync messages coming straight from the embedded iframe (guaranteed chrome-extension:// origin).
   window.addEventListener("message", (event) => {
     if (!iframeEl || event.source !== iframeEl.contentWindow || event.origin !== EXT_ORIGIN) return;
     const data = event.data;
-    if (data && data.source === "ytln-panel" && data.type === "THEME_CHANGED") {
+    if (!data || data.source !== "ytln-panel") return;
+    if (data.type === "PANEL_READY") {
+      iframeReady = true;
+      postToIframe({ type: "VIDEO_CHANGED", video: readVideoInfo() });
+    } else if (data.type === "THEME_CHANGED") {
       applyHostTheme(data.effective);
     }
   });
