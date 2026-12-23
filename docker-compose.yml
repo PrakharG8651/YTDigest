@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cpu
+    container_name: lecturelens-backend
+    restart: unless-stopped
+    shm_size: "1gb"
+    ports:
+      - "127.0.0.1:8765:8765"
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8765
+      - CHROME_PATH=/usr/bin/chromium
+      - LOCAL_QWEN_PATH=/models/qwen
+      - QWEN_SECTION_CHAR_BUDGET=2600
+      - HF_HOME=/home/appuser/.cache/huggingface
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - "${QWEN_HOST_PATH:-C:/AI Models/Qwen}:/models/qwen:ro"
+      - hf_cache:/home/appuser/.cache/huggingface
+
+volumes:
+  hf_cache:
+    name: lecturelens_hf_cache
