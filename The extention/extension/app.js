@@ -30,7 +30,7 @@ function showToast(message, kind = "info") {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     el.classList.add("hidden");
-  }, 3600);
+  }, kind === "error" ? 5500 : 3600);
 }
 
 function escapeText(value) {
@@ -288,8 +288,16 @@ async function indexVideoByUrl(rawUrl, { silent = false } = {}) {
     await hydrateArtifactsForActiveVideo();
     return res.metadata;
   } catch (err) {
-    showToast(err.message || "Failed to index video.", "error");
-    indexBtn.textContent = "Index";
+    const msg = err.message || "Failed to index video.";
+    showToast(msg, "error");
+    if (/no captions/i.test(msg)) {
+      const genBadge = $("gen-index-badge");
+      genBadge.textContent = "No captions";
+      genBadge.className = "badge subtle";
+      indexBtn.textContent = "No captions";
+    } else {
+      indexBtn.textContent = "Index";
+    }
     return null;
   } finally {
     indexBtn.disabled = false;

@@ -34,6 +34,7 @@ from .schemas import (
     utc_now_iso,
 )
 from .transcript import (
+    NoCaptionsError,
     compute_duration_seconds,
     extract_video_id,
     fetch_transcript,
@@ -269,6 +270,8 @@ def create_app(
         try:
             metadata = fetch_metadata_fn(video_id)
             segments, language = fetch_transcript_fn(video_id, languages=payload.languages)
+        except NoCaptionsError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         except Exception as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

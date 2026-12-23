@@ -1,8 +1,13 @@
 import unittest
+from unittest.mock import patch
 
 from backend.transcript import (
+    NO_CAPTIONS_MESSAGE,
+    NoCaptionsError,
+    _is_no_captions_error,
     compute_duration_seconds,
     extract_video_id,
+    fetch_transcript,
     format_timestamp,
     parse_timestamp,
 )
@@ -45,6 +50,23 @@ class TestTranscriptUtils(unittest.TestCase):
             TranscriptSegment(text="Outro", start=120.0, duration=5.5),
         ]
         self.assertAlmostEqual(compute_duration_seconds(segs), 125.5)
+
+    def test_no_captions_detection_and_message(self):
+        class TranscriptsDisabled(Exception):
+            pass
+
+        self.assertTrue(_is_no_captions_error(TranscriptsDisabled("disabled")))
+        self.assertTrue(_is_no_captions_error(RuntimeError("Subtitles are disabled for this video")))
+        self.assertFalse(_is_no_captions_error(RuntimeError("HTTP 503 transient failure")))
+
+        class FakeYTT:
+            def list(self, _video_id):
+                return []
+
+        with patch("youtube_transcript_api.YouTubeTranscriptApi", FakeYTT):
+            with self.assertRaises(NoCaptionsError) as ctx:
+                fetch_transcript("dQw4w9WgXcQ")
+        self.assertEqual(str(ctx.exception), NO_CAPTIONS_MESSAGE)
 
 
 if __name__ == "__main__":

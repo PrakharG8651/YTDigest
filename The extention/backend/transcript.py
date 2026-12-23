@@ -21,6 +21,28 @@ _YOUTUBE_URL_PATTERNS = [
 ]
 
 DEFAULT_LANGUAGES = ["en", "en-US", "en-GB"]
+NO_CAPTIONS_MESSAGE = "This video has no captions available, so we can't process it."
+
+
+class NoCaptionsError(RuntimeError):
+    """Raised when a YouTube video has disabled or missing captions."""
+
+
+def _is_no_captions_error(exc: Exception) -> bool:
+    cls_name = type(exc).__name__
+    if cls_name in {"TranscriptsDisabled", "NoTranscriptFound"}:
+        return True
+    msg = str(exc).lower()
+    markers = (
+        "no transcripts are available",
+        "no transcript found",
+        "no transcripts found",
+        "subtitles are disabled",
+        "transcripts are disabled",
+        "could not retrieve a transcript",
+        "captions are disabled",
+    )
+    return any(m in msg for m in markers)
 
 
 def extract_video_id(url_or_id: str) -> str:
@@ -152,7 +174,7 @@ def _select_and_fetch_from_transcript_list(transcript_list: object, preferred_la
     # 3. Any available track (prefer translating to 'en' if supported)
     available = list(transcript_list)  # type: ignore[arg-type]
     if not available:
-        raise RuntimeError("No transcripts are available for this YouTube video.")
+        raise NoCaptionsError(NO_CAPTIONS_MESSAGE)
 
     for t in available:
         if getattr(t, "is_translatable", False):
@@ -194,7 +216,11 @@ def fetch_transcript(
             lang = getattr(fetched, "language_code", preferred[0])
             if segments:
                 return segments, lang
+    except NoCaptionsError:
+        raise
     except Exception as exc:
+        if _is_no_captions_error(exc):
+            raise NoCaptionsError(NO_CAPTIONS_MESSAGE) from exc
         errors.append(str(exc))
 
     # Legacy youtube-transcript-api 0.x static API fallback
@@ -205,9 +231,13 @@ def fetch_transcript(
             if segments:
                 return segments, preferred[0]
         except Exception as exc:
+            if _is_no_captions_error(exc):
+                raise NoCaptionsError(NO_CAPTIONS_MESSAGE) from exc
             errors.append(str(exc))
 
-    detail = "; ".join(errors) if errors else "empty transcript returned"
+    if not errors:
+        raise NoCaptionsError(NO_CAPTIONS_MESSAGE)
+    detail = "; ".join(errors)
     raise RuntimeError(f"Could not fetch transcript for video '{video_id}': {detail}")
 
 
