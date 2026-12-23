@@ -28,6 +28,7 @@
   let containerEl = null;
   let pillEl = null;
   let iframeEl = null;
+  let iframeLoaded = false;
   let dockBtnEl = null;
   let modeBadgeEl = null;
   let theaterObserver = null;
@@ -104,11 +105,11 @@
   }
 
   function postToIframe(payload) {
-    if (!iframeEl || !iframeEl.contentWindow) return;
+    if (!iframeEl || !iframeLoaded || !iframeEl.contentWindow) return;
     try {
       iframeEl.contentWindow.postMessage({ source: "ytln-host", ...payload }, EXT_ORIGIN);
     } catch (_err) {
-      // Iframe may still be booting.
+      // Ignore transient navigation errors.
     }
   }
 
@@ -563,11 +564,13 @@
   function ensureIframeMounted() {
     if (iframeEl) return;
     const wrap = containerEl.querySelector(".iframe-wrap");
+    iframeLoaded = false;
     iframeEl = document.createElement("iframe");
     iframeEl.src = IFRAME_SRC;
     iframeEl.allow = "clipboard-write";
     iframeEl.setAttribute("title", "YouTube Lecture Notes Companion");
     iframeEl.addEventListener("load", () => {
+      iframeLoaded = true;
       postToIframe({ type: "VIDEO_CHANGED", video: readVideoInfo() });
     });
     wrap.insertBefore(iframeEl, wrap.firstChild);
