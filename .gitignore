@@ -14,9 +14,10 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Generated study outputs & vector stores
+# Generated study outputs, vector stores & local downloaded models
 outputs/
 data/
+models/
 *.faiss
 *.pkl
 
