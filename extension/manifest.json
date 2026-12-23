@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
   "name": "YouTube Lecture Notes & Chatbot",
-  "version": "1.0.0",
-  "description": "Local AI study companion: grounded timestamped Q&A chat, textbook notes, 16:9 lecture slides, and Chrome headless PDF export.",
+  "version": "1.1.0",
+  "description": "Local AI study companion: docked or floating panel over YouTube with timestamped Q&A chat, textbook notes, 16:9 lecture slides, and Chrome headless PDF export.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Open Lecture Notes Companion",
+    "default_title": "Toggle Lecture Notes Panel (Alt+L)",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -18,6 +18,14 @@
   },
   "side_panel": {
     "default_path": "sidepanel.html"
+  },
+  "commands": {
+    "toggle-overlay": {
+      "suggested_key": {
+        "default": "Alt+L"
+      },
+      "description": "Toggle the Lecture Notes panel on YouTube"
+    }
   },
   "background": {
     "service_worker": "background.js",
@@ -45,6 +53,22 @@
         "content.js"
       ],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "sidepanel.html",
+        "styles.css",
+        "app.js",
+        "api.js",
+        "markdown.js",
+        "theme.js",
+        "icons/*"
+      ],
+      "matches": [
+        "https://www.youtube.com/*"
+      ]
     }
   ]
 }

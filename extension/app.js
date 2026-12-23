@@ -41,8 +41,21 @@ function escapeText(value) {
     .replace(/"/g, "&quot;");
 }
 
+const IS_EMBEDDED = new URLSearchParams(window.location.search).get("embed") === "1";
+
+function notifyHostTheme(effective) {
+  if (!IS_EMBEDDED || !window.parent || window.parent === window) return;
+  try {
+    window.parent.postMessage(
+      { source: "ytln-panel", type: "THEME_CHANGED", effective },
+      "https://www.youtube.com"
+    );
+  } catch (_err) {}
+}
+
 function updateThemeControls(mode, effective) {
   state.themeMode = mode;
+  notifyHostTheme(effective);
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.themeChoice === mode);
   });
@@ -693,6 +706,17 @@ function bindEvents() {
       }
     });
   }
+
+  // Receive SPA video updates relayed from the parent YouTube host when embedded.
+  window.addEventListener("message", (event) => {
+    if (!IS_EMBEDDED || event.source !== window.parent) return;
+    const data = event.data;
+    if (data && data.source === "ytln-host" && data.type === "VIDEO_CHANGED" && data.video) {
+      setActiveVideo(data.video);
+      loadChatForActiveVideo();
+      hydrateArtifactsForActiveVideo();
+    }
+  });
 }
 
 async function init() {

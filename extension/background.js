@@ -1,19 +1,32 @@
-// Background service worker: side panel activation + YouTube tab message relay.
+// Background service worker: toggles in-page YouTube overlay (or native Side Panel off-YouTube)
+// and relays video info / timestamp seek messages scoped to the sender tab when embedded.
 
-chrome.runtime.onInstalled.addListener(async () => {
+async function disableAutoSidePanel() {
   if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
     try {
-      await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+      await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
     } catch (err) {
       console.warn("setPanelBehavior failed:", err);
     }
   }
-});
+}
 
-async function getActiveYouTubeTab() {
+chrome.runtime.onInstalled.addListener(disableAutoSidePanel);
+chrome.runtime.onStartup.addListener(disableAutoSidePanel);
+disableAutoSidePanel();
+
+function isYouTubeUrl(url) {
+  return Boolean(url && /^https:\/\/([a-z0-9-]+\.)?youtube\.com\//i.test(url));
+}
+
+async function getActiveYouTubeTab(sender) {
+  // When called from an embedded iframe on a YouTube tab, scope strictly to that tab.
+  if (sender && sender.tab && sender.tab.id && isYouTubeUrl(sender.tab.url)) {
+    return sender.tab;
+  }
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   const active = tabs[0];
-  if (active && active.url && active.url.includes("youtube.com")) {
+  if (active && isYouTubeUrl(active.url)) {
     return active;
   }
   const ytTabs = await chrome.tabs.query({ url: "https://www.youtube.com/watch*" });
@@ -37,14 +50,42 @@ async function sendToTabWithFallback(tabId, message) {
   }
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+async function toggleOverlayOnTab(tab) {
+  if (!tab || !tab.id) return;
+  if (isYouTubeUrl(tab.url)) {
+    const res = await sendToTabWithFallback(tab.id, { type: "TOGGLE_OVERLAY" });
+    if (res && res.ok) return;
+  }
+  // Fallback off-YouTube (or if injection fails): open native Chrome Side Panel.
+  if (chrome.sidePanel && chrome.sidePanel.open && tab.windowId !== undefined) {
+    try {
+      await chrome.sidePanel.open({ windowId: tab.windowId });
+    } catch (err) {
+      console.warn("sidePanel.open failed:", err);
+    }
+  }
+}
+
+chrome.action.onClicked.addListener((tab) => {
+  toggleOverlayOnTab(tab);
+});
+
+if (chrome.commands && chrome.commands.onCommand) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command !== "toggle-overlay") return;
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    await toggleOverlayOnTab(tabs[0]);
+  });
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== "object") {
     return false;
   }
 
   if (message.type === "GET_ACTIVE_VIDEO") {
     (async () => {
-      const tab = await getActiveYouTubeTab();
+      const tab = await getActiveYouTubeTab(sender);
       if (!tab || !tab.id) {
         sendResponse({ ok: false, video: null });
         return;
@@ -62,7 +103,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (message.type === "SEEK_ACTIVE_VIDEO") {
     (async () => {
-      const tab = await getActiveYouTubeTab();
+      const tab = await getActiveYouTubeTab(sender);
       if (!tab || !tab.id) {
         sendResponse({ ok: false, error: "No active YouTube tab found." });
         return;

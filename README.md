@@ -17,7 +17,7 @@ flowchart LR
 
 ## Key Features
 
-- **Zero-build Chrome MV3 Side Panel**: Load `extension/` directly in Chrome — no bundler or `npm build` required.
+- **Docked & Floating YouTube Panel (`Alt+L`)**: Clicking the toolbar icon (or the floating logo pill, or `Alt+L`) opens the panel right over YouTube's **"Up Next" column** so the video stays full width. Click the dock/float button to detach it into a draggable, resizable window (auto-floats in Theater Mode, auto-hides in Fullscreen, zero iframe reload). On non-YouTube tabs, it falls back to Chrome's native Side Panel.
 - **Brand-Matched Light, Dark & System Themes**: Derived from the logo palette (`#FC3548` → `#D33184` → `#CC5BDF`) and persisted via `chrome.storage.local`.
 - **4 Focused Tabs**:
   - **Chat**: Grounded transcript RAG with quick prompt chips, markdown rendering, copy button, clickable `[04:12]` timestamp pills that seek the YouTube player, `Gemini` / `Qwen Local` badges, and clear history.
