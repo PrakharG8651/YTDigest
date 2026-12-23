@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-theme-mode="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouTube Lecture Notes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Glassy Sticky Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5L15.5 11.5L5 18.5V4.5Z" fill="currentColor"/>
+              <path d="M17.5 6H21M17.5 11.5H21M17.5 17H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Lecture Notes AI</span>
+            <span class="brand-sub" id="connection-text">Checking backend...</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="status-dot" id="connection-dot" title="Backend connection status"></span>
+          <button type="button" class="icon-btn" id="refresh-video-btn" title="Refresh active YouTube video" aria-label="Refresh active video">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="theme-cycle-btn" title="Switch theme (System / Light / Dark)" aria-label="Switch theme">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="theme-icon">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Video Pill -->
+      <div class="video-pill" id="video-pill">
+        <div class="video-thumb" id="video-thumb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="video-meta">
+          <div class="video-title" id="video-title">No YouTube lecture detected</div>
+          <div class="video-sub" id="video-sub">Open a YouTube video or paste a link in Generate</div>
+        </div>
+        <button type="button" class="pill-action" id="index-btn" title="Index this video for Q&A and notes">Index</button>
+      </div>
+
+      <!-- 4-Tab Pill Navigation -->
+      <nav class="tab-bar" role="tablist" aria-label="Companion sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="chat">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Chat</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="generate">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          </svg>
+          <span>Generate</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="library">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>Library</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div class="toast-banner hidden" id="toast-banner" role="status" aria-live="polite"></div>
+
+    <!-- Main Tab Panels -->
+    <main class="app-main">
+      <!-- CHAT TAB -->
+      <section class="tab-panel active" id="panel-chat" role="tabpanel">
+        <div class="chat-toolbar">
+          <span class="chat-status" id="chat-status">Grounded transcript RAG</span>
+          <button type="button" class="text-btn" id="clear-chat-btn" title="Clear chat history">Clear chat</button>
+        </div>
+
+        <div class="chat-scroll" id="chat-messages">
+          <div class="empty-state" id="chat-empty">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3>Ask anything about this lecture</h3>
+            <p>Index the video first, then ask grounded questions with clickable <code>[04:12]</code> timestamp citations that seek the player.</p>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-prompt="Summarize the main ideas of this lecture with timestamps.">Summarize key ideas</button>
+              <button type="button" class="chip" data-prompt="List the important terms, definitions, and formulas covered.">Terms &amp; formulas</button>
+              <button type="button" class="chip" data-prompt="Quiz me with 3 short conceptual questions and answers from this lecture.">Quiz me</button>
+              <button type="button" class="chip" data-prompt="Explain the main worked example step by step.">Main example</button>
+            </div>
+          </div>
+        </div>
+
+        <form class="chat-composer" id="chat-form">
+          <div class="composer-box">
+            <textarea id="chat-input" rows="1" placeholder="Ask a question about this lecture..." aria-label="Chat message"></textarea>
+            <div class="composer-footer">
+              <label class="inline-toggle" title="Force local Qwen model instead of Gemini API">
+                <input type="checkbox" id="chat-force-local" />
+                <span>Local Qwen</span>
+              </label>
+              <button type="submit" class="send-btn" id="chat-send-btn" aria-label="Send question">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 2 11 13"/>
+                  <path d="M22 2 15 22 11 13 2 9 22 2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- GENERATE TAB -->
+      <section class="tab-panel" id="panel-generate" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Video Source</h3>
+            <span class="badge subtle" id="gen-index-badge">Not indexed</span>
+          </div>
+          <div class="input-row">
+            <input type="text" id="manual-url-input" placeholder="Paste YouTube URL or video ID..." aria-label="YouTube URL" />
+            <button type="button" class="btn secondary" id="manual-index-btn">Load</button>
+          </div>
+          <p class="helper-text">Automatically detects the active YouTube tab, or paste any lecture URL above.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Study Package Options</h3>
+          </div>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Web Gap-Fill Enrichment</div>
+                <div class="toggle-desc">Search references for diagrams referenced on screen</div>
+              </div>
+              <input type="checkbox" class="switch" id="opt-web-search" checked />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Visual Diagram Generation</div>
+                <div class="toggle-desc">Gemini Imagen PNGs, or styled prompt-card fallback</div>
+              </div>
+              <input type="checkbox" class="switch" id="opt-images" checked />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Force Local Qwen</div>
+                <div class="toggle-desc">Run offline on 6GB VRAM budget instead of Gemini API</div>
+              </div>
+              <input type="checkbox" class="switch" id="opt-force-local" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label for="opt-pdf-theme">PDF Editorial Theme</label>
+            <select id="opt-pdf-theme">
+              <option value="modern-academic">Modern Academic (Indigo)</option>
+              <option value="warm-paper">Warm Paper (Textbook)</option>
+            </select>
+          </div>
+          <button type="button" class="btn primary full" id="generate-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+            </svg>
+            <span>Generate Notes &amp; Slide Deck</span>
+          </button>
+        </div>
+
+        <!-- Live Progress Stepper -->
+        <div class="card hidden" id="progress-card">
+          <div class="card-head">
+            <h3 id="progress-title">Generating study materials...</h3>
+            <span class="mono-pct" id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="stepper" id="progress-stepper"></div>
+          <details class="logs-details">
+            <summary>Pipeline log preview</summary>
+            <div class="logs-box" id="progress-logs"></div>
+          </details>
+        </div>
+
+        <!-- Generated Artifact Downloads -->
+        <div class="card hidden" id="artifacts-card">
+          <div class="card-head">
+            <h3>Generated Artifacts</h3>
+            <span class="badge accent" id="artifacts-model-badge">Ready</span>
+          </div>
+          <div class="artifact-list" id="artifact-list"></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY TAB -->
+      <section class="tab-panel" id="panel-library" role="tabpanel">
+        <div class="library-head">
+          <input type="search" id="library-search" placeholder="Search indexed lectures..." aria-label="Search library" />
+          <button type="button" class="icon-btn" id="library-refresh-btn" title="Refresh library" aria-label="Refresh library">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
+        </div>
+        <div class="library-list" id="library-list"></div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section class="tab-panel" id="panel-settings" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Appearance</h3>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Theme mode">
+            <button type="button" class="seg-btn" data-theme-choice="system">System</button>
+            <button type="button" class="seg-btn" data-theme-choice="light">Light</button>
+            <button type="button" class="seg-btn" data-theme-choice="dark">Dark</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Backend Connection</h3>
+          </div>
+          <div class="input-row">
+            <input type="url" id="backend-url-input" placeholder="http://127.0.0.1:8765" aria-label="Backend URL" />
+            <button type="button" class="btn secondary" id="save-backend-btn">Test</button>
+          </div>
+          <div class="health-grid" id="health-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Chunking &amp; Model Budgets</h3>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Retrieval Chunk Size</span>
+              <input type="number" id="cfg-chunk-size" min="250" max="4000" step="50" />
+            </label>
+            <label class="field">
+              <span>Chunk Overlap</span>
+              <input type="number" id="cfg-chunk-overlap" min="0" max="1000" step="20" />
+            </label>
+            <label class="field">
+              <span>Top-K Passages</span>
+              <input type="number" id="cfg-top-k" min="1" max="15" step="1" />
+            </label>
+            <label class="field">
+              <span>Gemini Section Budget</span>
+              <input type="number" id="cfg-gemini-budget" min="1500" max="24000" step="500" />
+            </label>
+            <label class="field">
+              <span>Qwen VRAM Budget</span>
+              <input type="number" id="cfg-qwen-budget" min="800" max="8000" step="200" />
+            </label>
+          </div>
+          <button type="button" class="btn primary full" id="save-settings-btn">Save Settings</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
