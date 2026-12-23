@@ -26,7 +26,8 @@ def _build_default_prompt(chapter: ChapterSummary, video_title: str) -> str:
         f"from the lecture '{video_title}'. "
         f"Highlight core relationships: {key_terms}. "
         f"Flat modern academic illustration, crisp geometric nodes and directional arrows, "
-        f"white background, slate navy and indigo accents, clear uncluttered visual hierarchy, "
+        f"white background, obsidian slate (#0D0E13), rose magenta (#D33184), coral red (#FC3548), "
+        f"and orchid violet (#CC5BDF) accents, clear uncluttered visual hierarchy, "
         f"no tiny illegible text."
     )
 

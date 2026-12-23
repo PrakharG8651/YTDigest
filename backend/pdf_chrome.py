@@ -39,14 +39,25 @@ def _image_to_data_uri(path_str: str | None) -> str | None:
         return None
 
 
-def _prompt_card_svg(accent: str = "#4f46e5") -> str:
+_BRAND_LOGO_PATH = Path(__file__).resolve().parent / "assets" / "brand_logo.png"
+
+
+def _load_brand_logo_uri() -> str | None:
+    """Return the embedded brand logo as a base64 data URI if available."""
+    return _image_to_data_uri(str(_BRAND_LOGO_PATH))
+
+
+def _prompt_card_svg(accent: str = "#D33184") -> str:
     return (
         f'<svg viewBox="0 0 120 72" width="120" height="72" fill="none" xmlns="http://www.w3.org/2000/svg">'
-        f'<rect x="6" y="10" width="32" height="22" rx="5" fill="{accent}" fill-opacity="0.14" stroke="{accent}" stroke-width="1.6"/>'
-        f'<rect x="44" y="40" width="32" height="22" rx="5" fill="{accent}" fill-opacity="0.10" stroke="{accent}" stroke-width="1.6"/>'
-        f'<rect x="82" y="10" width="32" height="22" rx="5" fill="{accent}" fill-opacity="0.18" stroke="{accent}" stroke-width="1.6"/>'
-        f'<path d="M38 21H82M22 32V51H44M98 32V51H76" stroke="{accent}" stroke-width="1.6" stroke-linecap="round"/>'
-        f'<circle cx="60" cy="21" r="4" fill="{accent}"/>'
+        f'<defs><linearGradient id="brandGradSvg" x1="0" y1="0" x2="120" y2="72" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0%" stop-color="#FC3548"/><stop offset="52%" stop-color="{accent}"/><stop offset="100%" stop-color="#CC5BDF"/>'
+        f'</linearGradient></defs>'
+        f'<rect x="6" y="10" width="32" height="22" rx="5" fill="#FC3548" fill-opacity="0.12" stroke="#FC3548" stroke-width="1.6"/>'
+        f'<rect x="44" y="40" width="32" height="22" rx="5" fill="{accent}" fill-opacity="0.12" stroke="{accent}" stroke-width="1.6"/>'
+        f'<rect x="82" y="10" width="32" height="22" rx="5" fill="#CC5BDF" fill-opacity="0.14" stroke="#CC5BDF" stroke-width="1.6"/>'
+        f'<path d="M38 21H82M22 32V51H44M98 32V51H76" stroke="url(#brandGradSvg)" stroke-width="1.8" stroke-linecap="round"/>'
+        f'<circle cx="60" cy="21" r="4" fill="url(#brandGradSvg)"/>'
         f'</svg>'
     )
 
@@ -60,22 +71,26 @@ def _theme_tokens(theme: str) -> dict[str, str]:
             "muted": "#5c574e",
             "border": "#e5dccb",
             "accent": "#9a3412",
+            "accent_text": "#9a3412",
             "accent_soft": "#fff1e6",
             "accent_2": "#0f766e",
+            "brand_grad": "linear-gradient(135deg, #b45309 0%, #9a3412 100%)",
             "slide_dark": "#1f1a17",
             "slide_dark_2": "#3f2618",
         }
     return {
-        "bg": "#ffffff",
-        "surface": "#f8fafc",
-        "ink": "#0f172a",
-        "muted": "#475569",
-        "border": "#e2e8f0",
-        "accent": "#3730a3",
-        "accent_soft": "#eef2ff",
-        "accent_2": "#0e7490",
-        "slide_dark": "#0f172a",
-        "slide_dark_2": "#1e1b4b",
+        "bg": "#F8F7FA",
+        "surface": "#FFFFFF",
+        "ink": "#14161D",
+        "muted": "#55596A",
+        "border": "#E5E0EC",
+        "accent": "#D33184",
+        "accent_text": "#B81D69",
+        "accent_soft": "#FBF0F6",
+        "accent_2": "#8B3AA8",
+        "brand_grad": "linear-gradient(135deg, #FC3548 0%, #D33184 52%, #CC5BDF 100%)",
+        "slide_dark": "#0D0E13",
+        "slide_dark_2": "#161920",
     }
 
 
@@ -108,6 +123,15 @@ def _render_visual_block_html(asset: VisualAsset, accent: str, *, compact: bool 
 def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-academic") -> str:
     """Render publication-grade A4 textbook HTML for Chrome headless PDF export."""
     t = _theme_tokens(theme)
+    brand_logo_uri = _load_brand_logo_uri()
+    cover_brand_html = (
+        f'<div class="cover-brand">'
+        f'<img src="{brand_logo_uri}" alt="Brand Logo" class="cover-logo" />'
+        f'<span class="cover-badge">YouTube Lecture Study Notes</span>'
+        f'</div>'
+        if brand_logo_uri
+        else '<span class="cover-badge">YouTube Lecture Study Notes</span>'
+    )
     assets_by_chapter: dict[int, list[VisualAsset]] = {}
     for asset in pkg.visual_assets:
         assets_by_chapter.setdefault(asset.chapter_index, []).append(asset)
@@ -340,22 +364,48 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
     line-height: 1.58;
   }}
   .cover {{
+    position: relative;
     width: 210mm;
     height: 296mm;
-    padding: 26mm 22mm 22mm 22mm;
+    padding: 24mm 22mm 22mm 22mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: linear-gradient(155deg, {t["slide_dark"]} 0%, {t["slide_dark_2"]} 68%, {t["accent"]} 100%);
-    color: #f8fafc;
+    background:
+      radial-gradient(circle at 92% 8%, rgba(204, 91, 223, 0.24) 0%, rgba(204, 91, 223, 0) 42%),
+      radial-gradient(circle at 6% 96%, rgba(252, 53, 72, 0.22) 0%, rgba(252, 53, 72, 0) 44%),
+      linear-gradient(155deg, {t["slide_dark"]} 0%, {t["slide_dark_2"]} 100%);
+    color: #F5F6FA;
     page-break-after: always;
+    overflow: hidden;
+  }}
+  .cover::before {{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 7px;
+    background: {t["brand_grad"]};
+  }}
+  .cover-brand {{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }}
+  .cover-logo {{
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    display: block;
+    box-shadow: 0 8px 24px rgba(211, 49, 132, 0.34);
   }}
   .cover-badge {{
     display: inline-block;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(211, 49, 132, 0.16);
+    border: 1px solid rgba(234, 76, 154, 0.38);
+    color: #F5F6FA;
     font-size: 8.5pt;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -430,7 +480,7 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
     text-align: center;
     padding: 2px 6px;
     border-radius: 5px;
-    background: {t["accent"]};
+    background: {t["brand_grad"]};
     color: #fff;
     font-size: 8pt;
     font-weight: 700;
@@ -450,7 +500,7 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
     font-size: 7.8pt;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: {t["accent"]};
+    color: {t["accent_text"]};
     margin-bottom: 4px;
   }}
   .chapter h2 {{
@@ -518,18 +568,18 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
   .code-head {{
     display: flex;
     justify-content: space-between;
-    background: #1e293b;
-    color: #e2e8f0;
+    background: #161920;
+    color: #F5F6FA;
     padding: 5px 12px;
     font-size: 8pt;
     font-weight: 600;
   }}
-  .code-lang {{ color: #93c5fd; text-transform: uppercase; }}
+  .code-lang {{ color: #EA4C9A; text-transform: uppercase; }}
   pre {{
     margin: 0;
     padding: 10px 12px;
-    background: #0f172a;
-    color: #f1f5f9;
+    background: #0D0E13;
+    color: #F5F6FA;
     font-family: "Cascadia Code", Consolas, monospace;
     font-size: 8.4pt;
     white-space: pre-wrap;
@@ -542,9 +592,9 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
     page-break-inside: avoid;
     border: 1px solid {t["border"]};
   }}
-  .callout.example {{ background: #f0f9ff; border-color: #bae6fd; }}
-  .callout.takeaway {{ background: {t["accent_soft"]}; border-color: #c7d2fe; }}
-  .callout.gap {{ background: #fffbeb; border-color: #fde68a; }}
+  .callout.example {{ background: #F7F1FA; border-color: #E6CFEA; border-left: 3px solid #CC5BDF; }}
+  .callout.takeaway {{ background: {t["accent_soft"]}; border-color: #F0C4DC; border-left: 3px solid {t["accent"]}; }}
+  .callout.gap {{ background: #FFF5F5; border-color: #FBD0D5; border-left: 3px solid #FC3548; }}
   .callout-title {{
     font-size: 8.3pt;
     font-weight: 700;
@@ -590,7 +640,7 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
     display: inline-block;
     padding: 2px 8px;
     border-radius: 999px;
-    background: {t["accent"]};
+    background: {t["brand_grad"]};
     color: #fff;
     font-size: 7.2pt;
     font-weight: 700;
@@ -660,7 +710,7 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
 <body>
   <section class="cover">
     <div>
-      <span class="cover-badge">YouTube Lecture Study Notes</span>
+      {cover_brand_html}
       <h1>{_esc(pkg.title)}</h1>
       <p class="cover-author">{_esc(pkg.author_name)}</p>
       <div class="cover-summary">
@@ -702,6 +752,20 @@ def render_notes_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acade
 def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-academic") -> str:
     """Render 16:9 landscape PPT-style slide deck HTML for Chrome headless PDF export."""
     t = _theme_tokens(theme)
+    brand_logo_uri = _load_brand_logo_uri()
+    footer_brand_html = (
+        f'<span class="footer-brand"><img src="{brand_logo_uri}" alt="" class="footer-logo" />{_esc(pkg.title[:60])}</span>'
+        if brand_logo_uri
+        else f'<span>{_esc(pkg.title[:64])}</span>'
+    )
+    title_brand_html = (
+        f'<div class="title-brand">'
+        f'<img src="{brand_logo_uri}" alt="Brand Logo" class="title-logo" />'
+        f'<div class="slide-pill">Lecture Deck &middot; {_esc(pkg.duration_label or "Study Edition")}</div>'
+        f'</div>'
+        if brand_logo_uri
+        else f'<div class="slide-pill">Lecture Deck &middot; {_esc(pkg.duration_label or "Study Edition")}</div>'
+    )
     assets_by_id = {a.id: a for a in pkg.visual_assets}
     total = max(1, len(pkg.slides))
 
@@ -709,14 +773,14 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
     for slide in pkg.slides:
         footer = (
             f'<div class="slide-footer">'
-            f'<span>{_esc(pkg.title[:64])}</span>'
+            f'{footer_brand_html}'
             f'<span class="slide-num">{slide.slide_number:02d} / {total:02d}</span>'
             f'</div>'
         )
         if slide.kind == "title":
             slide_sections.append(
                 f'<section class="slide slide-title">'
-                f'<div class="slide-pill">Lecture Deck &middot; {_esc(pkg.duration_label or "Study Edition")}</div>'
+                f'{title_brand_html}'
                 f'<h1>{_esc(slide.title)}</h1>'
                 f'<p class="slide-subtitle">{_esc(slide.subtitle)}</p>'
                 f'<div class="title-meta">'
@@ -881,22 +945,44 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
   .slide:last-child {{ page-break-after: auto; }}
   .slide-title {{
     justify-content: center;
-    background: linear-gradient(135deg, {t["slide_dark"]} 0%, {t["slide_dark_2"]} 62%, {t["accent"]} 100%);
-    color: #ffffff;
+    background:
+      radial-gradient(circle at 90% 14%, rgba(204, 91, 223, 0.28) 0%, rgba(204, 91, 223, 0) 38%),
+      radial-gradient(circle at 8% 90%, rgba(252, 53, 72, 0.22) 0%, rgba(252, 53, 72, 0) 40%),
+      linear-gradient(135deg, {t["slide_dark"]} 0%, {t["slide_dark_2"]} 100%);
+    color: #F5F6FA;
     padding: 72px 86px;
+  }}
+  .slide-title::before {{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: {t["brand_grad"]};
+  }}
+  .title-brand {{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+  }}
+  .title-logo {{
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: block;
+    box-shadow: 0 10px 28px rgba(211, 49, 132, 0.36);
   }}
   .slide-pill {{
     display: inline-block;
-    align-self: flex-start;
+    align-self: center;
     padding: 8px 18px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.28);
-    font-size: 15px;
+    background: rgba(211, 49, 132, 0.16);
+    border: 1px solid rgba(234, 76, 154, 0.40);
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    margin-bottom: 24px;
   }}
   .slide-title h1 {{
     font-family: Georgia, "Cambria", serif;
@@ -925,13 +1011,13 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
     padding: 5px 13px;
     border-radius: 999px;
     background: {t["accent_soft"]};
-    color: {t["accent"]};
+    color: {t["accent_text"]};
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.09em;
     text-transform: uppercase;
   }}
-  .slide-tag.web {{ background: #ecfeff; color: {t["accent_2"]}; }}
+  .slide-tag.web {{ background: #F7F1FA; color: {t["accent_2"]}; }}
   .slide-ts {{ font-family: Consolas, monospace; font-size: 13px; color: {t["muted"]}; }}
   .slide h2 {{
     font-family: Georgia, "Cambria", serif;
@@ -974,12 +1060,24 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
     right: 64px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 12px;
-    color: #94a3b8;
+    color: #7B8094;
     border-top: 1px solid {t["border"]};
     padding-top: 8px;
   }}
-  .slide-num {{ font-weight: 700; color: {t["muted"]}; font-family: Consolas, monospace; }}
+  .footer-brand {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }}
+  .footer-logo {{
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: block;
+  }}
+  .slide-num {{ font-weight: 700; color: {t["accent_text"]}; font-family: Consolas, monospace; }}
   .agenda-grid {{
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1005,7 +1103,7 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: {t["accent"]};
+    background: {t["brand_grad"]};
     color: #fff;
     font-size: 15px;
     font-weight: 800;
@@ -1046,19 +1144,19 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
     display: inline-block;
     padding: 3px 9px;
     border-radius: 999px;
-    background: {t["accent"]};
+    background: {t["brand_grad"]};
     color: #fff;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }}
-  .s-code-card {{ border-radius: 12px; overflow: hidden; border: 1px solid #334155; }}
+  .s-code-card {{ border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); }}
   .code-head {{
     display: flex;
     justify-content: space-between;
-    background: #1e293b;
-    color: #e2e8f0;
+    background: #161920;
+    color: #F5F6FA;
     padding: 8px 14px;
     font-size: 12px;
     font-weight: 600;
@@ -1066,8 +1164,8 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
   pre {{
     margin: 0;
     padding: 14px;
-    background: #0f172a;
-    color: #f1f5f9;
+    background: #0D0E13;
+    color: #F5F6FA;
     font-family: "Cascadia Code", Consolas, monospace;
     font-size: 13px;
     white-space: pre-wrap;
@@ -1116,7 +1214,7 @@ def render_slides_html(pkg: StructuredStudyPackage, *, theme: str = "modern-acad
     border-radius: 12px;
     padding: 16px 20px;
   }}
-  .s-quiz-card.ans {{ background: {t["accent_soft"]}; border-color: #c7d2fe; }}
+  .s-quiz-card.ans {{ background: {t["accent_soft"]}; border-color: #F0C4DC; }}
   .s-quiz-card h4 {{ margin: 0 0 8px 0; font-size: 18px; }}
   .s-quiz-card ul {{ margin: 0; padding-left: 22px; font-size: 15px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }}
 </style>
