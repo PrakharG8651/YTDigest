@@ -148,7 +148,6 @@ The extention/
   requirements.txt    # Python dependencies
   .env.example        # Environment variable template
   logo.png            # Master source logo
-  sample.ipynb        # Original RAG prototype notebook
 ```
 
 ## Testing Checklist

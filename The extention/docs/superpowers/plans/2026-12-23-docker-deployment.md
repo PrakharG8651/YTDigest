@@ -37,7 +37,7 @@
 
 | File | Responsibility |
 |---|---|
-| `The extention/.dockerignore` | Exclude `.env`, `data/`, `outputs/`, `extension/`, `__pycache__/`, `.git/`, `sample.ipynb`, `logo.png` from Docker build context. |
+| `The extention/.dockerignore` | Exclude `.env`, `data/`, `outputs/`, `extension/`, `__pycache__/`, `.git/`, `logo.png` from Docker build context. |
 | `The extention/Dockerfile` | Multi-layer `python:3.11-slim` image with `chromium`, fonts, `ddgs`, CPU PyTorch + `requirements.txt`, `backend/` code, non-root `appuser`, `HEALTHCHECK`, and `uvicorn` entrypoint on `0.0.0.0:8765`. |
 | `The extention/docker-compose.yml` | Primary Compose config: builds backend, publishes `127.0.0.1:8765:8765`, loads `.env`, overrides `HOST=0.0.0.0`, `LOCAL_QWEN_PATH=/models/qwen`, `CHROME_PATH=/usr/bin/chromium`, mounts `./data`, `./outputs`, `C:/AI Models/Qwen` (read-only), and `hf_cache`. |
 | `The extention/docker-compose.gpu.yml` | Optional override for NVIDIA CUDA passthrough (`build.args.TORCH_INDEX=cu124`, `deploy.resources.reservations.devices` for 1 NVIDIA GPU). |
@@ -54,7 +54,7 @@
 - Test: `The extention/tests/test_docker_config.py`
 
 **Interfaces:**
-- Produces: `.dockerignore` covering `.env`, `.env.*`, `!.env.example`, `data/`, `outputs/`, `extension/`, `docs/`, `tests/`, `__pycache__/`, `*.pyc`, `.git/`, `sample.ipynb`, `*.md` (except none needed in runtime image).
+- Produces: `.dockerignore` covering `.env`, `.env.*`, `!.env.example`, `data/`, `outputs/`, `extension/`, `docs/`, `tests/`, `__pycache__/`, `*.pyc`, `.git/`, `*.md` (except none needed in runtime image).
 
 - [ ] **Step 1: Write failing static test `test_dockerignore_excludes_secrets_and_state` in `The extention/tests/test_docker_config.py`**
   Assert `.dockerignore` exists and contains entries blocking `.env`, `data/`, `outputs/`, and `extension/`.
