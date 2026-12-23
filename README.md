@@ -99,6 +99,22 @@ PORT=8765
 > Leave `GOOGLE_API_KEY` empty only if you have downloaded local Qwen and want fully local mode. Never commit `.env`.
 
 ### 5. Start the backend
+
+**Option A — Auto-start in the background with Docker (recommended):**
+1. Open **Docker Desktop → Settings → General** and enable **"Start Docker Desktop when you sign in"**.
+2. Run once:
+   ```powershell
+   .\start_docker.ps1         # CPU mode (~2.5 GB, fast Gemini + local embeddings)
+   # or, for CUDA-accelerated local Qwen fallback on NVIDIA GPUs:
+   .\start_docker.ps1 -Gpu    # GPU mode (~6-7 GB, requires Docker Desktop WSL2 + NVIDIA driver)
+   ```
+   The container uses `restart: unless-stopped`, so every time you restart your laptop and sign in, the backend starts automatically in the background on `http://127.0.0.1:8765`.
+   - View logs: `.\start_docker.ps1 -Logs`
+   - Stop it: `.\start_docker.ps1 -Down`
+   - If your local Qwen folder is somewhere other than `C:\AI Models\Qwen`, set `QWEN_HOST_PATH` in your shell or `.env` before starting Compose.
+   - Your `.env` is injected at runtime (never baked into the image), and `data/`, `outputs/`, and HuggingFace embeddings persist across restarts.
+
+**Option B — Run directly on Windows (without Docker):**
 ```powershell
 .\start_backend.ps1
 ```
