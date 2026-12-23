@@ -2,24 +2,24 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Containerize the Approach A FastAPI backend inside `The extention/` so it runs reproducibly in Docker Desktop (Windows + WSL2) on `http://127.0.0.1:8765`, while the Chrome Side Panel (`The extention/extension/`) stays loaded unpacked in Chrome with zero changes.
+**Goal:** Containerize the Approach A FastAPI backend inside `` so it runs reproducibly in Docker Desktop (Windows + WSL2) on `http://127.0.0.1:8765`, while the Chrome Side Panel (`extension/`) stays loaded unpacked in Chrome with zero changes.
 
 **Architecture:** One backend container runs `uvicorn backend.app:app` bound to `0.0.0.0:8765`, published strictly to `127.0.0.1:8765:8765` on the Windows host. Headless PDF rendering uses Debian `chromium` + system fonts inside the image (reusing `find_browser_binary()` and the existing `--no-sandbox` / `--disable-dev-shm-usage` flags in `backend/pdf_chrome.py`). Persistent bind mounts preserve `data/` (FAISS indexes, chat history), `outputs/` (`notes.md`, `notes.pdf`, `lecture.pdf`), a named volume caches HuggingFace weights (`all-MiniLM-L6-v2`), and `C:\AI Models\Qwen` mounts read-only at `/models/qwen`. An optional GPU override enables NVIDIA CUDA passthrough for the RTX 3050 6 GB Laptop GPU when running local Qwen fallback inside Docker.
 
 **Tech Stack:** Docker Desktop 29.9.3 (WSL2 backend), Docker Compose v2, `python:3.11-slim`, Debian `chromium`, FastAPI/Uvicorn, `sentence-transformers/all-MiniLM-L6-v2`, FAISS CPU, optional `nvidia-container-toolkit` GPU override.
 
-**Spec:** User request to consolidate Approach A into `The extention/` and deploy the backend start flow on Docker.
+**Spec:** User request to consolidate Approach A into `` and deploy the backend start flow on Docker.
 
 ## Global Constraints
 
-- Project root: `The extention/` (exact folder name requested by user).
+- Project root: repository root (`Youtube lecture notes maker/`).
 - Host port binding: `127.0.0.1:8765:8765` (container binds `0.0.0.0:8765`; never expose `0.0.0.0:8765` publicly on host).
 - Secrets: `.env` (`GOOGLE_API_KEY`) must NEVER be baked into the Docker image; enforce in `.dockerignore` and load at runtime via `env_file`.
 - Existing user data: bind-mount `./data:/app/data` and `./outputs:/app/outputs` so existing videos (`etnLX7m2MiA`, `U3rGOTxwXAI`) remain immediately available.
 - Local Qwen model: mount host `C:\AI Models\Qwen` read-only to `/models/qwen` and set `LOCAL_QWEN_PATH=/models/qwen` inside container.
 - VRAM safety: keep `QWEN_SECTION_CHAR_BUDGET=2600` for the RTX 3050 6 GB Laptop GPU.
 - PDF engine: reuse `backend/pdf_chrome.py` as-is (already passes `--no-sandbox`, `--disable-dev-shm-usage`, and checks `CHROME_PATH` / `chromium`).
-- Browser extension: stays unpacked in Chrome (`The extention/extension/`); no extension rebuild required.
+- Browser extension: stays unpacked in Chrome (`extension/`); no extension rebuild required.
 
 ## Review Focus
 
@@ -37,36 +37,36 @@
 
 | File | Responsibility |
 |---|---|
-| `The extention/.dockerignore` | Exclude `.env`, `data/`, `outputs/`, `extension/`, `__pycache__/`, `.git/`, `logo.png` from Docker build context. |
-| `The extention/Dockerfile` | Multi-layer `python:3.11-slim` image with `chromium`, fonts, `ddgs`, CPU PyTorch + `requirements.txt`, `backend/` code, non-root `appuser`, `HEALTHCHECK`, and `uvicorn` entrypoint on `0.0.0.0:8765`. |
-| `The extention/docker-compose.yml` | Primary Compose config: builds backend, publishes `127.0.0.1:8765:8765`, loads `.env`, overrides `HOST=0.0.0.0`, `LOCAL_QWEN_PATH=/models/qwen`, `CHROME_PATH=/usr/bin/chromium`, mounts `./data`, `./outputs`, `C:/AI Models/Qwen` (read-only), and `hf_cache`. |
-| `The extention/docker-compose.gpu.yml` | Optional override for NVIDIA CUDA passthrough (`build.args.TORCH_INDEX=cu124`, `deploy.resources.reservations.devices` for 1 NVIDIA GPU). |
-| `The extention/start_docker.ps1` | One-command Windows helper: checks Docker daemon, runs `docker compose up -d --build` (with `-Gpu` switch), waits for `/api/health`, prints URLs & logs command. |
-| `The extention/tests/test_docker_config.py` | Static unit tests validating `.dockerignore` blocks `.env`, `Dockerfile` installs `chromium` & sets `CHROME_PATH`, and Compose maps `127.0.0.1:8765:8765` and overrides `LOCAL_QWEN_PATH`. |
-| `The extention/README.md` | Add concise "Run with Docker" section alongside local PowerShell startup. |
+| `.dockerignore` | Exclude `.env`, `data/`, `outputs/`, `extension/`, `__pycache__/`, `.git/`, `logo.png` from Docker build context. |
+| `Dockerfile` | Multi-layer `python:3.11-slim` image with `chromium`, fonts, `ddgs`, CPU PyTorch + `requirements.txt`, `backend/` code, non-root `appuser`, `HEALTHCHECK`, and `uvicorn` entrypoint on `0.0.0.0:8765`. |
+| `docker-compose.yml` | Primary Compose config: builds backend, publishes `127.0.0.1:8765:8765`, loads `.env`, overrides `HOST=0.0.0.0`, `LOCAL_QWEN_PATH=/models/qwen`, `CHROME_PATH=/usr/bin/chromium`, mounts `./data`, `./outputs`, `C:/AI Models/Qwen` (read-only), and `hf_cache`. |
+| `docker-compose.gpu.yml` | Optional override for NVIDIA CUDA passthrough (`build.args.TORCH_INDEX=cu124`, `deploy.resources.reservations.devices` for 1 NVIDIA GPU). |
+| `start_docker.ps1` | One-command Windows helper: checks Docker daemon, runs `docker compose up -d --build` (with `-Gpu` switch), waits for `/api/health`, prints URLs & logs command. |
+| `tests/test_docker_config.py` | Static unit tests validating `.dockerignore` blocks `.env`, `Dockerfile` installs `chromium` & sets `CHROME_PATH`, and Compose maps `127.0.0.1:8765:8765` and overrides `LOCAL_QWEN_PATH`. |
+| `README.md` | Add concise "Run with Docker" section alongside local PowerShell startup. |
 
 ---
 
 ### Task 1: Add `.dockerignore` and verify build context hygiene
 
 **Files:**
-- Create: `The extention/.dockerignore`
-- Test: `The extention/tests/test_docker_config.py`
+- Create: `.dockerignore`
+- Test: `tests/test_docker_config.py`
 
 **Interfaces:**
 - Produces: `.dockerignore` covering `.env`, `.env.*`, `!.env.example`, `data/`, `outputs/`, `extension/`, `docs/`, `tests/`, `__pycache__/`, `*.pyc`, `.git/`, `*.md` (except none needed in runtime image).
 
-- [ ] **Step 1: Write failing static test `test_dockerignore_excludes_secrets_and_state` in `The extention/tests/test_docker_config.py`**
+- [ ] **Step 1: Write failing static test `test_dockerignore_excludes_secrets_and_state` in `tests/test_docker_config.py`**
   Assert `.dockerignore` exists and contains entries blocking `.env`, `data/`, `outputs/`, and `extension/`.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `python -m unittest tests.test_docker_config -v` (from `The extention/`)
+  Run: `python -m unittest tests.test_docker_config -v`
   Expected: FAIL (`AssertionError: .dockerignore missing`).
-- [ ] **Step 3: Create `The extention/.dockerignore`**
+- [ ] **Step 3: Create `.dockerignore`**
   Include secrets, runtime state, browser extension files, notebooks, docs, tests, and Python caches.
 - [ ] **Step 4: Re-run `test_docker_config` to verify pass**
   Expected: PASS.
 - [ ] **Step 5: Commit**
-  `git add "The extention/.dockerignore" "The extention/tests/test_docker_config.py"`
+  `git add ".dockerignore" "tests/test_docker_config.py"`
   `git commit -m "chore(docker): add .dockerignore and config test scaffold"`
 
 ---
@@ -74,8 +74,8 @@
 ### Task 2: Author `Dockerfile` (with Chromium, fonts, `ddgs`, and CPU/CUDA arg)
 
 **Files:**
-- Create: `The extention/Dockerfile`
-- Modify: `The extention/tests/test_docker_config.py`
+- Create: `Dockerfile`
+- Modify: `tests/test_docker_config.py`
 
 **Interfaces:**
 - Build args: `TORCH_INDEX_URL` (default `https://download.pytorch.org/whl/cpu`; GPU override passes `https://download.pytorch.org/whl/cu124`).
@@ -87,7 +87,7 @@
   Assert `Dockerfile` installs `chromium`, `fonts-liberation`, `fonts-dejavu-core`, sets `CHROME_PATH=/usr/bin/chromium`, creates non-root `USER appuser`, defines `HEALTHCHECK`, and binds `uvicorn` to `0.0.0.0`.
 - [ ] **Step 2: Run test to verify it fails**
   Expected: FAIL.
-- [ ] **Step 3: Write `The extention/Dockerfile`**
+- [ ] **Step 3: Write `Dockerfile`**
   - Base `python:3.11-slim`.
   - Apt install `chromium`, `fonts-liberation`, `fonts-dejavu-core`, `fonts-noto-color-emoji`, `libgomp1` (required by FAISS), with `--no-install-recommends` and apt list cleanup.
   - Install `torch` from `ARG TORCH_INDEX_URL` first (avoids pulling huge CUDA wheels on CPU builds), then `requirements.txt` + `ddgs`.
@@ -96,7 +96,7 @@
 - [ ] **Step 4: Re-run `test_docker_config` to verify pass**
   Expected: PASS.
 - [ ] **Step 5: Commit**
-  `git add "The extention/Dockerfile" "The extention/tests/test_docker_config.py"`
+  `git add "Dockerfile" "tests/test_docker_config.py"`
   `git commit -m "feat(docker): add slim backend Dockerfile with Chromium and fonts"`
 
 ---
@@ -104,10 +104,10 @@
 ### Task 3: Author `docker-compose.yml`, optional `docker-compose.gpu.yml`, and `start_docker.ps1`
 
 **Files:**
-- Create: `The extention/docker-compose.yml`
-- Create: `The extention/docker-compose.gpu.yml`
-- Create: `The extention/start_docker.ps1`
-- Modify: `The extention/tests/test_docker_config.py`
+- Create: `docker-compose.yml`
+- Create: `docker-compose.gpu.yml`
+- Create: `start_docker.ps1`
+- Modify: `tests/test_docker_config.py`
 
 **Interfaces:**
 - Service name: `backend`, container name: `lecturelens-backend`.
@@ -127,7 +127,7 @@
 - [ ] **Step 4: Re-run full unit tests (`python -m unittest discover -s tests -v`)**
   Expected: all existing 16 tests + new `test_docker_config` tests PASS.
 - [ ] **Step 5: Commit**
-  `git add "The extention/docker-compose.yml" "The extention/docker-compose.gpu.yml" "The extention/start_docker.ps1" "The extention/tests/test_docker_config.py"`
+  `git add "docker-compose.yml" "docker-compose.gpu.yml" "start_docker.ps1" "tests/test_docker_config.py"`
   `git commit -m "feat(docker): add Compose configs (CPU + GPU override) and startup script"`
 
 ---
@@ -135,11 +135,11 @@
 ### Task 4: Update `README.md` and run live Docker smoke test
 
 **Files:**
-- Modify: `The extention/README.md`
+- Modify: `README.md`
 
 - [ ] **Step 1: Document Docker setup (CPU default, optional GPU mode, stopping, logs, backup of `data/` & `outputs/`, and keeping `extension/` unpacked in Chrome)**
 - [ ] **Step 2: Build and start container (requires Docker Desktop running outside sandbox)**
-  Run: `cd "The extention"; .\start_docker.ps1`
+  Run: `.\start_docker.ps1`
   Expected: `/api/health` returns `status: "ok"`, `browser_available: true`, `gemini_configured: true`, `local_qwen_available: true`.
 - [ ] **Step 3: Smoke-test library + PDF rendering inside container**
   - `GET http://127.0.0.1:8765/api/videos` lists `etnLX7m2MiA` and `U3rGOTxwXAI`.
@@ -150,7 +150,7 @@
   Run: `docker exec lecturelens-backend ls -la /app`
   Expected: NO `.env` file present inside `/app` (only injected as runtime env vars).
 - [ ] **Step 5: Commit README update**
-  `git add "The extention/README.md"`
+  `git add "README.md"`
   `git commit -m "docs(docker): document Docker deployment and GPU/CPU startup"`
 
 ---

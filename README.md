@@ -39,10 +39,10 @@ flowchart LR
 - **Google Chrome** or **Microsoft Edge** (used headless for PDF export)
 - **Git**
 
-### 1. Clone and enter the app folder
+### 1. Clone and enter the repository
 ```powershell
 git clone <your-repo-url>
-cd "Youtube lecture notes maker\The extention"
+cd "Youtube lecture notes maker"
 ```
 
 ### 2. Create a virtual environment and install dependencies
@@ -107,8 +107,7 @@ Verify health at `http://127.0.0.1:8765/api/health` (check `gemini_configured`, 
 ### 6. Load the Chrome Extension
 1. Open `chrome://extensions/`
 2. Enable **Developer mode** (top right)
-3. Click **Load unpacked** and select:
-   `The extention\extension`
+3. Click **Load unpacked** and select the `extension` folder at the repo root
 4. Pin the icon, open any captioned YouTube lecture, and click the toolbar icon to open the Side Panel.
 
 *(Optional: see [`docs/superpowers/plans/2026-12-23-docker-deployment.md`](docs/superpowers/plans/2026-12-23-docker-deployment.md) for the Docker backend deployment plan.)*
@@ -118,7 +117,7 @@ Verify health at `http://127.0.0.1:8765/api/health` (check `gemini_configured`, 
 ## Project Structure
 
 ```text
-The extention/
+Youtube lecture notes maker/
   backend/
     config.py         # .env loader, settings persistence, Chrome/Edge binary detection
     schemas.py        # Pydantic models for API & pipeline

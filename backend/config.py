@@ -12,12 +12,10 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-# Locate parent repo root when running inside `The extention/` or `.worktrees/<name>/`.
+# Locate parent repo root only when running inside a git worktree (`.worktrees/<name>/`).
 _PARENT_CANDIDATES: list[Path] = []
 if len(PROJECT_ROOT.parents) >= 2 and PROJECT_ROOT.parent.name == ".worktrees":
     _PARENT_CANDIDATES.append(PROJECT_ROOT.parents[1])
-elif PROJECT_ROOT.name.lower() in {"the extention", "the extension"}:
-    _PARENT_CANDIDATES.append(PROJECT_ROOT.parent)
 
 DEFAULT_CHROME_CANDIDATES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
