@@ -1,0 +1,32 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Generated study outputs & vector stores
+outputs/
+data/
+*.faiss
+*.pkl
+
+# Node / Extension build artifacts
+node_modules/
+extension/dist/
+
+# Parallel git worktrees
+.worktrees/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
