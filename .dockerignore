@@ -1,0 +1,33 @@
+# Secrets — NEVER bake into Docker images
+.env
+.env.*
+!.env.example
+
+# Local runtime state & downloaded models (mounted at runtime)
+data/
+outputs/
+models/
+*.faiss
+*.pkl
+
+# Client / non-backend files
+extension/
+tests/
+docs/
+logo.png
+README.md
+download_models.py
+start_backend.ps1
+start_docker.ps1
+docker-compose*.yml
+
+# Git & Python caches
+.git/
+.gitignore
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.worktrees/
