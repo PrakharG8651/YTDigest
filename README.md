@@ -1,12 +1,12 @@
 <div align="center">
   <img src="backend/assets/brand_logo.png" alt="YTDigest Logo" width="84" />
   <h1>YTDigest</h1>
-  <p>Turn any captioned YouTube lecture into textbook-style <code>notes.md</code> / <code>notes.pdf</code>, a 16:9 PPT-style <code>lecture.pdf</code>, and a timestamped RAG Q&amp;A chatbot right inside Chrome's Side Panel.</p>
+  <p>Turn any captioned YouTube lecture into textbook-style <code>notes.md</code> / <code>notes.pdf</code>, a 16:9 PPT-style <code>lecture.pdf</code>, and a timestamped RAG Q&amp;A chat right over YouTube's suggested videos (<code>Alt+L</code>).</p>
 </div>
 
 ```mermaid
 flowchart LR
-    EXT["Chrome MV3 Side Panel\n(Chat · Generate · Library · Settings)"] <-->|"REST + Job Polling"| API["FastAPI Backend\n127.0.0.1:8765"]
+    EXT["YTDigest MV3 Extension\n(Overlay + Side Panel)"] <-->|"REST + Job Polling"| API["FastAPI Backend\n127.0.0.1:8765"]
     API --> TR["YouTube Transcript + oEmbed\n(EN / auto-translated)"]
     API --> VS["FAISS + Local MiniLM\n(CUDA / CPU)"]
     API --> LLM["LLM Gateway\nGemini 3.1 Flash Lite -> Qwen Local"]
@@ -41,8 +41,8 @@ flowchart LR
 
 ### 1. Clone and enter the repository
 ```powershell
-git clone <your-repo-url>
-cd "Youtube lecture notes maker"
+git clone https://github.com/PrakharG8651/YTDigest.git
+cd YTDigest
 ```
 
 ### 2. Create a virtual environment and install dependencies
@@ -124,7 +124,7 @@ Verify health at `http://127.0.0.1:8765/api/health` (check `gemini_configured`, 
 1. Open `chrome://extensions/`
 2. Enable **Developer mode** (top right)
 3. Click **Load unpacked** and select the `extension` folder at the repo root
-4. Pin the icon, open any captioned YouTube lecture, and click the toolbar icon to open the Side Panel.
+4. Pin the icon, open any captioned YouTube lecture, and click the toolbar icon, the bottom-right **YTDigest** pill, or press **`Alt+L`** to toggle the overlay over the "Up Next" column (falls back to Chrome's native Side Panel on non-YouTube tabs).
 
 *(Optional: see [`docs/superpowers/plans/2026-12-23-docker-deployment.md`](docs/superpowers/plans/2026-12-23-docker-deployment.md) for the Docker backend deployment plan.)*
 
@@ -133,36 +133,41 @@ Verify health at `http://127.0.0.1:8765/api/health` (check `gemini_configured`, 
 ## Project Structure
 
 ```text
-Youtube lecture notes maker/
+YTDigest/
   backend/
-    config.py         # .env loader, settings persistence, Chrome/Edge binary detection
-    schemas.py        # Pydantic models for API & pipeline
-    transcript.py     # YouTube ID parser, oEmbed metadata, timestamped transcripts, NoCaptionsError
-    vectorstore.py    # Lazy MiniLM embeddings, timestamp-mapped chunks, FAISS CRUD
-    llm.py            # Gemini primary + lazy local Qwen fallback + JSON extractor
-    web_search.py     # Visual-gap regex detector + ddgs / DuckDuckGo HTML fallback
-    images.py         # Gemini Imagen / multimodal image gen + image_prompts.md
-    pdf_chrome.py     # A4 book HTML, 16:9 slide HTML, Chrome headless + pypdf bookmarks
-    generator.py      # Chunk-budget map-reduce study material pipeline
-    app.py            # FastAPI server, async job manager, safe file serving
-    assets/           # brand_logo.png embedded into PDF covers & title slides
+    config.py              # .env loader, settings persistence, Chrome/Edge binary detection
+    schemas.py             # Pydantic models for API & pipeline
+    transcript.py          # YouTube ID parser, oEmbed metadata, timestamped transcripts, NoCaptionsError
+    vectorstore.py         # Lazy MiniLM embeddings, timestamp-mapped chunks, FAISS CRUD
+    llm.py                 # Gemini primary + lazy local Qwen fallback + JSON extractor
+    web_search.py          # Visual-gap regex detector + ddgs / DuckDuckGo HTML fallback
+    images.py              # Gemini Imagen / multimodal image gen + image_prompts.md
+    pdf_chrome.py          # A4 book HTML, 16:9 slide HTML, Chrome headless + pypdf bookmarks
+    generator.py           # Chunk-budget map-reduce study material pipeline
+    app.py                 # FastAPI server, async job manager, safe file serving
+    assets/                # brand_logo.png embedded into PDF covers & title slides
   extension/
-    manifest.json     # MV3 side panel manifest
-    background.js     # Side panel behavior + YouTube message relay
-    content.js        # YouTube SPA video detector & SEEK_VIDEO handler
-    sidepanel.html    # 4-tab side panel markup
-    styles.css        # Light/Dark/System logo-matched design tokens & UI styles
-    theme.js          # Theme persistence helper
-    api.js            # Backend HTTP client
-    markdown.js       # Safe markdown renderer with clickable [MM:SS] pills
-    app.js            # Side panel controller
-    icons/            # icon16.png, icon48.png, icon128.png
-  tests/              # unittest suite covering backend modules, API, & PDF smoke test
-  download_models.py  # Downloads Qwen2.5-1.5B-Instruct & MiniLM and writes .env paths
-  start_backend.ps1   # One-command local FastAPI launcher
-  requirements.txt    # Python dependencies
-  .env.example        # Environment variable template
-  logo.png            # Master source logo
+    manifest.json          # MV3 manifest (overlay resources, Alt+L shortcut, side panel fallback)
+    background.js          # Toolbar/Alt+L toggle routing + tab-scoped YouTube message relay
+    content.js             # Shadow-DOM docked/floating overlay, SPA detector & SEEK_VIDEO handler
+    sidepanel.html         # 4-tab UI markup (reused in overlay iframe & native Side Panel)
+    styles.css             # Light/Dark/System logo-matched design tokens & UI styles
+    theme.js               # Theme persistence helper
+    api.js                 # Backend HTTP client
+    markdown.js            # Safe markdown renderer with clickable [MM:SS] pills
+    app.js                 # UI controller + PANEL_READY iframe handshake
+    icons/                 # icon16.png, icon48.png, icon128.png
+  tests/                   # unittest suite covering backend, API, Docker config, & PDF smoke test
+  Dockerfile               # python:3.11-slim + Chromium + fonts + CPU/CUDA torch arg
+  docker-compose.yml       # Auto-starting backend (restart: unless-stopped)
+  docker-compose.gpu.yml   # Optional NVIDIA GPU override for local Qwen fallback
+  .dockerignore            # Keeps secrets, data, outputs, and extension out of Docker image
+  download_models.py       # Downloads Qwen2.5-1.5B-Instruct & MiniLM and writes .env paths
+  start_docker.ps1         # Docker launcher (-Gpu, -Logs, -Down)
+  start_backend.ps1        # Local Windows FastAPI launcher (without Docker)
+  requirements.txt         # Python dependencies
+  .env.example             # Environment variable template
+  logo.png                 # Master source logo
 ```
 
 ## Testing Checklist
@@ -174,7 +179,7 @@ Get-ChildItem extension\*.js | ForEach-Object { node --check $_.FullName }
 
 ## Troubleshooting
 
-- **Backend offline in extension**: Run `.\start_backend.ps1` and check **Settings → Test**.
+- **Backend offline in extension**: Start it with `.\start_docker.ps1` (or `.\start_backend.ps1`) and check **Settings → Test**.
 - **`local_qwen_available: false` in `/api/health`**: Run `python download_models.py --write-env` or verify `LOCAL_QWEN_PATH` points to the folder containing `config.json` and `model.safetensors`.
 - **No Gemini API key / quota hit**: The backend automatically falls back to local Qwen (`LOCAL_QWEN_PATH`) if available.
 - **Chrome PDF export fails**: Ensure Google Chrome or Microsoft Edge is installed, or set `CHROME_PATH` in `.env`.
