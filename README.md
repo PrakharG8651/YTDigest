@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="backend/assets/brand_logo.png" alt="LectureLens Logo" width="84" />
-  <h1>YouTube Lecture Notes Maker &amp; Chatbot</h1>
+  <img src="backend/assets/brand_logo.png" alt="YTDigest Logo" width="84" />
+  <h1>YTDigest</h1>
   <p>Turn any captioned YouTube lecture into textbook-style <code>notes.md</code> / <code>notes.pdf</code>, a 16:9 PPT-style <code>lecture.pdf</code>, and a timestamped RAG Q&amp;A chatbot right inside Chrome's Side Panel.</p>
 </div>
 

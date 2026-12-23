@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Lecture Notes & Chatbot",
+  "name": "YTDigest",
   "version": "1.1.0",
-  "description": "Local AI study companion: docked or floating panel over YouTube with timestamped Q&A chat, textbook notes, 16:9 lecture slides, and Chrome headless PDF export.",
+  "description": "YTDigest: local AI study companion over YouTube with timestamped Q&A chat, textbook notes, 16:9 lecture slides, and PDF export.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Toggle Lecture Notes Panel (Alt+L)",
+    "default_title": "Toggle YTDigest (Alt+L)",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -24,7 +24,7 @@
       "suggested_key": {
         "default": "Alt+L"
       },
-      "description": "Toggle the Lecture Notes panel on YouTube"
+      "description": "Toggle the YTDigest panel on YouTube"
     }
   },
   "background": {

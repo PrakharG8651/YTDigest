@@ -486,15 +486,15 @@
     pillEl = document.createElement("button");
     pillEl.type = "button";
     pillEl.className = "pill";
-    pillEl.title = "Open Lecture Notes Panel (Alt+L)";
-    pillEl.innerHTML = `<img src="${LOGO_SRC}" alt="" /><span>Notes</span>`;
+    pillEl.title = "Open YTDigest (Alt+L)";
+    pillEl.innerHTML = `<img src="${LOGO_SRC}" alt="" /><span>YTDigest</span>`;
     pillEl.addEventListener("click", () => setOpen(true));
     shadowRoot.appendChild(pillEl);
 
     // Main panel container
     containerEl = document.createElement("section");
     containerEl.className = "panel docked hidden";
-    containerEl.setAttribute("aria-label", "YouTube Lecture Notes Panel");
+    containerEl.setAttribute("aria-label", "YTDigest Panel");
 
     const accent = document.createElement("div");
     accent.className = "accent-line";
@@ -505,7 +505,7 @@
     bar.innerHTML = `
       <div class="brand">
         <img src="${LOGO_SRC}" alt="" />
-        <span class="brand-name">Lecture Notes</span>
+        <span class="brand-name">YTDigest</span>
         <span class="mode-badge" id="mode-badge">Docked</span>
       </div>
       <div class="actions">
@@ -568,7 +568,7 @@
     iframeEl = document.createElement("iframe");
     iframeEl.src = IFRAME_SRC;
     iframeEl.allow = "clipboard-write";
-    iframeEl.setAttribute("title", "YouTube Lecture Notes Companion");
+    iframeEl.setAttribute("title", "YTDigest Companion");
     wrap.insertBefore(iframeEl, wrap.firstChild);
   }
 

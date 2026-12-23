@@ -18,7 +18,7 @@ if ($Gpu) {
 }
 
 if ($Down) {
-    Write-Host "Stopping LectureLens Docker backend..." -ForegroundColor Yellow
+    Write-Host "Stopping YTDigest Docker backend..." -ForegroundColor Yellow
     & docker compose @composeFiles down
     exit $LASTEXITCODE
 }
@@ -29,7 +29,7 @@ if ($Logs) {
 }
 
 $mode = if ($Gpu) { "GPU (CUDA)" } else { "CPU" }
-Write-Host "Building & starting LectureLens backend in Docker [$mode]..." -ForegroundColor Cyan
+Write-Host "Building & starting YTDigest backend in Docker [$mode]..." -ForegroundColor Cyan
 Write-Host "Tip: Enable 'Start Docker Desktop when you sign in' in Docker Desktop Settings for automatic startup." -ForegroundColor Gray
 
 & docker compose @composeFiles up -d --build

@@ -1,4 +1,4 @@
-"""FastAPI backend server for YouTube Lecture Notes Maker (Approach A)."""
+"""FastAPI backend server for YTDigest."""
 
 from __future__ import annotations
 
@@ -196,7 +196,7 @@ def create_app(
     fetch_metadata_fn = metadata_fetcher or fetch_video_metadata
 
     app = FastAPI(
-        title="YouTube Lecture Notes Maker API",
+        title="YTDigest API",
         version=__version__,
         description="Local FastAPI backend for transcript RAG chat, study notes, slide decks, and Chrome headless PDFs.",
     )

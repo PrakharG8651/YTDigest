@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ScriptDir
 
-Write-Host "Starting YouTube Lecture Notes Maker API (Approach A)..." -ForegroundColor Cyan
+Write-Host "Starting YTDigest API..." -ForegroundColor Cyan
 Write-Host "  URL:  http://$BindHost`:$Port" -ForegroundColor Gray
 Write-Host "  Docs: http://$BindHost`:$Port/docs" -ForegroundColor Gray
 

@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
       args:
         TORCH_INDEX_URL: https://download.pytorch.org/whl/cpu
-    container_name: lecturelens-backend
+    container_name: ytdigest-backend
     restart: unless-stopped
     shm_size: "1gb"
     ports:
@@ -28,4 +28,4 @@ services:
 
 volumes:
   hf_cache:
-    name: lecturelens_hf_cache
+    name: ytdigest_hf_cache

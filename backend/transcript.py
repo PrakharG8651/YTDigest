@@ -115,7 +115,7 @@ def fetch_video_metadata(video_id: str, timeout: float = 8.0) -> VideoMetadata:
     )
     req = urllib.request.Request(
         oembed_url,
-        headers={"User-Agent": "YouTubeLectureNotesMaker/1.0"},
+        headers={"User-Agent": "YTDigest/1.0"},
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
